@@ -1,0 +1,313 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Interview</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='interview.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="question-number" id="question-number">Question 1</div>
+    <div class="timer" id="timer">02:00</div>
+
+    <div id="question-box" class="question-box">
+      <p id="question-text">Loading question...</p>
+    </div>
+
+    <button class="mic-button" id="mic-btn">🎤</button>
+
+    <div class="button-row">
+      <button id="skip-btn" class="skip-btn">Skip</button>
+      <button id="next-btn" class="next-btn">Next</button>
+      <button id="submit-btn" class="next-btn" style="display: none;">Submit</button>
+    </div>
+
+    <div id="completed-msg" style="display: none;">
+      <h2>Interview Completed</h2>
+      <p>Thank you for your responses!</p>
+    </div>
+  </div>
+
+  <video id="video" autoplay muted playsinline style="display: none;"></video>
+
+  <script>
+    const questions = [
+      "Tell me about yourself.",
+      "What are your strengths?",
+      "Describe a challenge you faced and how you handled it.",
+      "Where do you see yourself in 5 years?"
+    ];
+
+    let currentQuestion = 0;
+    let timerInterval;
+
+    const questionText = document.getElementById("question-text");
+    const timerDisplay = document.getElementById("timer");
+    const nextBtn = document.getElementById("next-btn");
+    const skipBtn = document.getElementById("skip-btn");
+    const submitBtn = document.getElementById("submit-btn");
+    const completedMsg = document.getElementById("completed-msg");
+    const videoElement = document.getElementById("video");
+    const questionNumberDisplay = document.getElementById("question-number");
+
+    let stream;
+    let mediaRecorder;
+    let recordedChunks = [];
+
+    async function startInterview() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        videoElement.srcObject = stream;
+
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onstop = async () => {
+          const blob = new Blob(recordedChunks, { type: "video/webm" });
+          const formData = new FormData();
+          formData.append("video", blob, "interview.webm");
+          await fetch("/upload", { method: "POST", body: formData });
+          stream.getTracks().forEach(track => track.stop());
+        };
+
+        mediaRecorder.start();
+        loadQuestion();
+      } catch (error) {
+        alert("Permission denied or device not found: " + error.message);
+      }
+    }
+
+    function startTimer(seconds) {
+      clearInterval(timerInterval);
+      updateTimer(seconds);
+      timerInterval = setInterval(() => {
+        seconds--;
+        updateTimer(seconds);
+        if (seconds <= 0) {
+          clearInterval(timerInterval);
+        }
+      }, 1000);
+    }
+
+    function updateTimer(seconds) {
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      timerDisplay.textContent = `${m}:${s}`;
+    }
+
+    function speak(text) {
+      const synth = window.speechSynthesis;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      synth.cancel(); // cancel any previous speech
+      synth.speak(utterance);
+    }
+
+    function loadQuestion() {
+      if (currentQuestion < questions.length) {
+        const question = questions[currentQuestion];
+        questionText.textContent = question;
+        questionNumberDisplay.textContent = `Question ${currentQuestion + 1}`;
+        startTimer(120); // 2 min
+        speak(question); // AI voice
+
+        if (currentQuestion === questions.length - 1) {
+          nextBtn.style.display = "none";
+          skipBtn.style.display = "none";
+          submitBtn.style.display = "inline-block";
+        } else {
+          nextBtn.style.display = "inline-block";
+          skipBtn.style.display = "inline-block";
+          submitBtn.style.display = "none";
+        }
+      }
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentQuestion++;
+      loadQuestion();
+    });
+
+    skipBtn.addEventListener("click", () => {
+      currentQuestion++;
+      loadQuestion();
+    });
+
+    submitBtn.addEventListener("click", () => {
+      clearInterval(timerInterval);
+      document.querySelector(".question-box").style.display = "none";
+      questionNumberDisplay.style.display = "none";
+      timerDisplay.style.display = "none";
+      document.querySelector(".button-row").style.display = "none";
+      document.getElementById("mic-btn").style.display = "none";
+      completedMsg.style.display = "block";
+      videoElement.style.display = "none";
+      mediaRecorder.stop();
+    });
+
+    window.onload = startInterview;
+  </script>
+</body>
+</html> -->
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Interview</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='interview.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="question-number" id="question-number">Question 1</div>
+    <div class="timer" id="timer">02:00</div>
+
+    <div id="question-box" class="question-box">
+      <p id="question-text">Loading question...</p>
+    </div>
+
+    <button class="mic-button" id="mic-btn">🎤</button>
+
+    <div class="button-row" id="button-row">
+      <button id="skip-btn" class="skip-btn">Skip</button>
+      <button id="next-btn" class="next-btn">Next</button>
+      <button id="submit-btn" class="next-btn" style="display: none; margin: 0 auto;">Submit</button>
+    </div>
+
+    <div id="completed-msg" style="display: none;">
+      <h2>Interview Completed</h2>
+      <p>Thank you for your responses!</p>
+    </div>
+  </div>
+
+  <video id="video" autoplay muted playsinline style="display: none;"></video>
+
+  <script>
+    const questions = [
+      "Tell me about yourself.",
+      "What are your strengths?",
+      "Describe a challenge you faced and how you handled it.",
+      "Where do you see yourself in 5 years?"
+    ];
+
+    let currentQuestion = 0;
+    let timerInterval;
+    let stream;
+    let mediaRecorder;
+    let recordedChunks = [];
+
+    const questionText = document.getElementById("question-text");
+    const timerDisplay = document.getElementById("timer");
+    const nextBtn = document.getElementById("next-btn");
+    const skipBtn = document.getElementById("skip-btn");
+    const submitBtn = document.getElementById("submit-btn");
+    const completedMsg = document.getElementById("completed-msg");
+    const videoElement = document.getElementById("video");
+    const questionNumberDisplay = document.getElementById("question-number");
+    const buttonRow = document.getElementById("button-row");
+
+    async function startInterview() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        videoElement.srcObject = stream;
+
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) recordedChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          const blob = new Blob(recordedChunks, { type: "video/webm" });
+          const formData = new FormData();
+          formData.append("video", blob, "interview.webm");
+          await fetch("/upload", { method: "POST", body: formData });
+          stream.getTracks().forEach(track => track.stop());
+        };
+
+        mediaRecorder.start();
+        loadQuestion();
+      } catch (error) {
+        alert("Permission denied or device not found: " + error.message);
+      }
+    }
+
+    function speak(text) {
+      const synth = window.speechSynthesis;
+      synth.cancel(); // Stop any ongoing speech
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      synth.speak(utterance);
+    }
+
+    function loadQuestion() {
+      if (currentQuestion < questions.length) {
+        const question = questions[currentQuestion];
+        questionText.textContent = question;
+        questionNumberDisplay.textContent = `Question ${currentQuestion + 1}`;
+        speak(question);
+        startTimer(120); // 2 minutes
+
+        if (currentQuestion === questions.length - 1) {
+          nextBtn.style.display = "none";
+          skipBtn.style.display = "none";
+          submitBtn.style.display = "inline-block";
+        } else {
+          nextBtn.style.display = "inline-block";
+          skipBtn.style.display = "inline-block";
+          submitBtn.style.display = "none";
+        }
+      }
+    }
+
+    function startTimer(seconds) {
+      clearInterval(timerInterval);
+      updateTimer(seconds);
+      timerInterval = setInterval(() => {
+        seconds--;
+        updateTimer(seconds);
+        if (seconds <= 0) {
+          clearInterval(timerInterval);
+          currentQuestion++;
+          if (currentQuestion < questions.length) {
+            loadQuestion();
+          }
+        }
+      }, 1000);
+    }
+
+    function updateTimer(seconds) {
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      timerDisplay.textContent = `${m}:${s}`;
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentQuestion++;
+      loadQuestion();
+    });
+
+    skipBtn.addEventListener("click", () => {
+      currentQuestion++;
+      loadQuestion();
+    });
+
+    submitBtn.addEventListener("click", () => {
+      clearInterval(timerInterval);
+      document.getElementById("question-box").style.display = "none";
+
+      questionNumberDisplay.style.display = "none";
+      timerDisplay.style.display = "none";
+      buttonRow.style.display = "none";
+      document.getElementById("mic-btn").style.display = "none";
+      completedMsg.style.display = "block";
+      videoElement.style.display = "none";
+      mediaRecorder.stop();
+    });
+
+    window.onload = startInterview;
+  </script>
+</body>
+</html>

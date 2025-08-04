@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Interview Permissions</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Welcome to AI Interview</h1>
+  
+    <button id="startBtn" class="start-btn" disabled onclick="startInterview()">Start Interview</button>
+    
+    <div id="status"></div>
+  </div>
+
+  <script>
+    let micCamGranted = false;
+    let screenGranted = false;
+
+    async function requestMicAndCam() {
+      try {
+        await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        micCamGranted = true;
+        updateStatus("Microphone and Camera access granted.");
+        checkAllPermissions();
+      } catch (err) {
+        updateStatus("Error: " + err.message);
+      }
+    }
+
+    async function requestScreenShare() {
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({
+          video: { displaySurface: "monitor" }
+        });
+        screenGranted = true;
+        updateStatus("Screen sharing granted.");
+        checkAllPermissions();
+      } catch (err) {
+        updateStatus("Screen sharing failed: " + err.message);
+      }
+    }
+
+    function checkAllPermissions() {
+      if (micCamGranted && screenGranted) {
+        document.getElementById("startBtn").disabled = false;
+        updateStatus("All permissions granted. You can start the interview.");
+      }
+    }
+
+    function updateStatus(msg) {
+      document.getElementById("status").innerText = msg;
+    }
+
+    function startInterview() {
+      window.location.href = "/interview";
+    }
+
+    window.onload = async () => {
+      await requestMicAndCam();
+      await requestScreenShare();
+    };
+  </script>
+</body>
+</html>
